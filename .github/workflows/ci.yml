@@ -45,8 +45,27 @@ jobs:
         with:
           workload_identity_provider: "projects/907538876090/locations/global/workloadIdentityPools/github-actions-pool/providers/github-actions-provider"
           service_account: "github-actions-deployer@gcp-ml-learning-502108.iam.gserviceaccount.com"
+  
       - name: Set up Google Cloud CLI
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for Artifact Registry
         run: gcloud auth configure-docker europe-west9-docker.pkg.dev --quiet
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t europe-west9-docker.pkg.dev/gcp-ml-learning-502108/loan-default-api/loan-default-api:${{ github.sha }} \
+            .
+
+      - name: Push Docker image
+        run: |
+          docker push \
+            europe-west9-docker.pkg.dev/gcp-ml-learning-502108/loan-default-api/loan-default-api:${{ github.sha }}
+
+      - name: Deploy to Cloud Run
+        uses: google-github-actions/deploy-cloudrun@v3
+        with:
+          service: loan-default-api
+          region: europe-west9
+          image: europe-west9-docker.pkg.dev/gcp-ml-learning-502108/loan-default-api/loan-default-api:${{ github.sha }}
