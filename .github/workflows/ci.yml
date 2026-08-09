@@ -52,6 +52,13 @@ jobs:
       - name: Configure Docker for Artifact Registry
         run: gcloud auth configure-docker europe-west9-docker.pkg.dev --quiet
 
+      - name: Download model from Cloud Storage
+        run: |
+          mkdir -p models
+          gcloud storage cp \
+            gs://gcp-ml-learning-502108-models/loan_default_model.pkl \
+            models/loan_default_model.pkl
+
       - name: Build Docker image
         run: |
           docker build \
